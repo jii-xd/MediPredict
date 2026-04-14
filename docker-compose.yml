@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    container_name: healthcare_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    volumes:
+      - ./database:/app/database
+      - ./models:/app/models
+      - ./datasets:/app/datasets
+    command: uvicorn backend.app:app --host 0.0.0.0 --port 8000
+
+  frontend:
+    build: .
+    container_name: healthcare_frontend
+    ports:
+      - "8501:8501"
+    environment:
+      - BACKEND_URL=http://backend:8000
+    depends_on:
+      - backend
+    volumes:
+      - ./database:/app/database
+      - ./models:/app/models
+      - ./datasets:/app/datasets
+    command: streamlit run frontend/app.py --server.port 8501 --server.address 0.0.0.0
